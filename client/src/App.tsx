@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { enableVisualEditing } from "@sanity/visual-editing";
 import { Route, Switch } from "wouter";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -11,14 +13,26 @@ import Cart from "@/pages/Cart";
 import MoonMasterclass from "@/pages/MoonMasterclass";
 import Contact from "@/pages/Contact";
 import NatalChart from "@/pages/NatalChart";
+import { SanityThemeSync } from "@/components/SanityThemeSync";
 import NotFound from "@/pages/not-found";
 
 function App() {
+  useEffect(() => {
+    const disable = enableVisualEditing();
+    return () => {
+      if (typeof disable === "function") {
+        disable();
+      }
+    };
+  }, []);
+
   return (
     <TooltipProvider>
+      <SanityThemeSync />
       <ScrollToTop />
       <Toaster />
       <Layout>
+
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/about" component={About} />

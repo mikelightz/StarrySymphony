@@ -2,18 +2,21 @@ import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Menu } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useSanityQuery } from "@/hooks/useSanity";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [location, setLocation] = useLocation();
   const [scrolled, setScrolled] = useState(false);
+  const { data: settings } = useSanityQuery<any>(`*[_id == "siteSettings"][0]{brandName, logo}`);
+
+  const brandName = settings?.brandName || "OMFLOR WELLNESS";
 
   const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
     if (location !== href) {
       setLocation(href);
     }
-    // Close mobile menu if open
     setIsOpen(false);
   };
 
@@ -58,7 +61,7 @@ export default function Navbar() {
               alt="OmFlor Wellness Symbol"
               className={`h-6 md:h-8 w-auto object-contain transition-all duration-300 ${scrolled ? "opacity-100" : "opacity-10 group-hover:opacity-100"}`}
             />
-            <span className="transition-colors duration-300 group-hover:text-dune">OMFLOR WELLNESS</span>
+            <span className="transition-colors duration-300 group-hover:text-dune">{brandName}</span>
           </a>
 
           <div className="hidden lg:flex space-x-6 xl:space-x-10 items-center font-lato text-sm tracking-widest uppercase">

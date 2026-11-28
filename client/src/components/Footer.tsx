@@ -2,9 +2,20 @@ import { Instagram, Facebook, Mail } from "lucide-react";
 import MoonPhases from "@/components/MoonPhases";
 import NewsletterForm from "@/components/NewsletterForm";
 import { useLocation } from "wouter";
+import { useSanityQuery } from "@/hooks/useSanity";
 
 export default function Footer() {
   const [, setLocation] = useLocation();
+  const { data: settings } = useSanityQuery<any>(
+    `*[_id == "siteSettings"][0]{brandName, footerTagline, copyrightName, contactEmail, instagramUrl, facebookUrl}`
+  );
+
+  const brandName = settings?.brandName || "OmFlor Wellness";
+  const footerTagline = settings?.footerTagline || "Your sacred space for astrological wisdom and embodied living.";
+  const copyrightName = settings?.copyrightName || "OmFlor Wellness";
+  const instagramUrl = settings?.instagramUrl || "https://www.instagram.com/omflorwellness/";
+  const facebookUrl = settings?.facebookUrl || "https://facebook.com";
+  const contactEmail = settings?.contactEmail || "omflorwellness@gmail.com";
 
   const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
@@ -16,23 +27,16 @@ export default function Footer() {
       <div className="container-custom">
         <div className="flex flex-col md:flex-row justify-between items-center md:items-start gap-12">
           <div className="text-center md:text-left max-w-sm">
-            <h2 className="font-playfair tracking-widest uppercase font-light text-2xl mb-4 text-foreground">OmFlor Wellness</h2>
+            <h2 className="font-playfair tracking-widest uppercase font-light text-2xl mb-4 text-foreground">
+              {brandName}
+            </h2>
             <p className="text-muted-foreground mb-6 font-lato font-light leading-relaxed">
-              Your sacred space for astrological wisdom and embodied living.
+              {footerTagline}
             </p>
             <div className="flex justify-center md:justify-start space-x-4">
-              <SocialLink
-                href="https://www.instagram.com/omflorwellness/"
-                icon={<Instagram size={18} />}
-              />
-              <SocialLink
-                href="https://facebook.com"
-                icon={<Facebook size={18} />}
-              />
-              <SocialLink
-                href="mailto:omflorwellness@gmail.com"
-                icon={<Mail size={18} />}
-              />
+              <SocialLink href={instagramUrl} icon={<Instagram size={18} />} />
+              <SocialLink href={facebookUrl} icon={<Facebook size={18} />} />
+              <SocialLink href={`mailto:${contactEmail}`} icon={<Mail size={18} />} />
             </div>
           </div>
 
@@ -48,8 +52,7 @@ export default function Footer() {
 
         <div className="text-center text-muted-foreground/80 text-sm font-lato font-light tracking-wide">
           <p>
-            &copy; {new Date().getFullYear()} OmFlor Wellness. All rights
-            reserved.
+            &copy; {new Date().getFullYear()} {copyrightName}. All rights reserved.
           </p>
           <div className="flex justify-center space-x-6 mt-4">
             <a

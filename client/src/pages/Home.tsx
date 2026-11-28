@@ -4,10 +4,18 @@ import { useLocation } from "wouter";
 import { Star, Moon, Heart } from "lucide-react";
 import MoonPhases from "@/components/MoonPhases";
 import { fadeIn, slideUp } from "@/lib/animations";
+import { useSanityQuery } from "@/hooks/useSanity";
 
 export default function Home() {
   const [_, navigate] = useLocation();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const { data: homeContent } = useSanityQuery<any>(`*[_id == "homePage"][0]`);
+
+  const heroHeading = homeContent?.heroHeading || "OMFLOR WELLNESS";
+  const heroSubheading = homeContent?.heroSubheading || "Your Roadmap Home to Wholeness in Psyche, Soma, and Stars";
+  const heroCtaText = homeContent?.heroCtaText || "Discover Astrosomatics";
+  const heroCtaLink = homeContent?.heroCtaLink || "https://payhip.com/b/isUBL";
+  const heroVideoUrl = homeContent?.heroVideoUrl || "/videos/v2/Cosmic_Wellness_Journey_2.mp4";
 
   useEffect(() => {
     // Force play on mount to bypass mobile browser restrictions on standard autoPlay attributes
@@ -34,10 +42,8 @@ export default function Home() {
               variants={fadeIn}
               className="flex-1 text-center lg:text-left z-20"
             >
-              <h1 className="font-playfair text-5xl md:text-7xl lg:text-[6rem] text-cloth mb-6 md:mb-8 capitalize tracking-normal leading-[1.1]">
-                OMFLOR
-                <br />
-                WELLNESS
+              <h1 className="font-playfair text-5xl md:text-7xl lg:text-[6rem] text-cloth mb-6 md:mb-8 capitalize tracking-normal leading-[1.1] whitespace-pre-line">
+                {heroHeading}
               </h1>
 
               <motion.p
@@ -46,9 +52,7 @@ export default function Home() {
                 animate="visible"
                 variants={slideUp}
               >
-                Your Roadmap Home to Wholeness in{" "}
-                <br className="hidden md:block" />
-                Psyche, Soma, and Stars
+                {heroSubheading}
               </motion.p>
 
               <motion.div
@@ -62,16 +66,17 @@ export default function Home() {
                   style={{ backgroundColor: "hsl(var(--terracota) / 0.15)" }}
                   onClick={() => {
                     window.open(
-                      "https://payhip.com/b/isUBL",
+                      heroCtaLink,
                       "_blank",
                       "noopener,noreferrer",
                     );
                   }}
                 >
-                  Discover Astrosomatics
+                  {heroCtaText}
                 </button>
               </motion.div>
             </motion.div>
+
 
             <motion.div
               className="flex-1 relative w-full flex justify-center lg:justify-end mt-8 md:mt-12 lg:mt-0"

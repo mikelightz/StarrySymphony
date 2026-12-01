@@ -6,16 +6,46 @@ import MoonPhases from "@/components/MoonPhases";
 import { fadeIn, slideUp } from "@/lib/animations";
 import { useSanityQuery } from "@/hooks/useSanity";
 
+interface SanityTestimonial {
+  _id: string
+  author: string
+  role?: string
+  quote: string
+  rating?: number
+  featured?: boolean
+}
+
+const DEFAULT_TESTIMONIALS: Array<Pick<SanityTestimonial, 'author' | 'quote'> & { _id?: string }> = [
+  {
+    _id: 'default-michael',
+    quote:
+      'The embodiment practices have completely transformed how I handle stress. I finally feel connected to my body again after years of living entirely in my head.',
+    author: 'Michael',
+  },
+  {
+    _id: 'default-sarah',
+    quote:
+      'Understanding my natural rhythms through the lunar cycles has brought so much peace and productivity to my life. Sierra\'s guidance is truly invaluable.',
+    author: 'Sarah',
+  },
+]
 export default function Home() {
   const [_, navigate] = useLocation();
   const videoRef = useRef<HTMLVideoElement>(null);
   const { data: homeContent } = useSanityQuery<any>(`*[_id == "homePage"][0]`);
+  const { data: featuredTestimonials } = useSanityQuery<SanityTestimonial[]>(
+    `*[_type == "testimonial" && featured == true] | order(_createdAt asc)`
+  );
 
   const heroHeading = homeContent?.heroHeading || "OMFLOR WELLNESS";
   const heroSubheading = homeContent?.heroSubheading || "Your Roadmap Home to Wholeness in Psyche, Soma, and Stars";
   const heroCtaText = homeContent?.heroCtaText || "Discover Astrosomatics";
   const heroCtaLink = homeContent?.heroCtaLink || "https://payhip.com/b/isUBL";
   const heroVideoUrl = homeContent?.heroVideoUrl || "/videos/v2/Cosmic_Wellness_Journey_2.mp4";
+  const displayTestimonials =
+    featuredTestimonials && featuredTestimonials.length > 0
+      ? featuredTestimonials
+      : DEFAULT_TESTIMONIALS
 
   useEffect(() => {
     // Force play on mount to bypass mobile browser restrictions on standard autoPlay attributes
@@ -260,14 +290,13 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
-            <TestimonialCard
-              quote="The embodiment practices have completely transformed how I handle stress. I finally feel connected to my body again after years of living entirely in my head."
-              author="Michael"
-            />
-            <TestimonialCard
-              quote="Understanding my natural rhythms through the lunar cycles has brought so much peace and productivity to my life. Sierra's guidance is truly invaluable."
-              author="Sarah"
-            />
+            {displayTestimonials.map((item, idx) => (
+              <TestimonialCard
+                key={item._id ?? `${item.author}-${idx}`}
+                quote={item.quote}
+                author={item.author}
+              />
+            ))}
           </div>
         </div>
       </div>

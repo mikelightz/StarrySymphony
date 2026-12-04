@@ -1,8 +1,14 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
-import { Star, Moon, Heart } from "lucide-react";
+import { Star, Moon, Heart, ArrowLeft, ArrowRight } from "lucide-react";
 import MoonPhases from "@/components/MoonPhases";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  type CarouselApi,
+} from "@/components/ui/carousel";
 import { fadeIn, slideUp } from "@/lib/animations";
 import { useSanityQuery } from "@/hooks/useSanity";
 
@@ -42,6 +48,31 @@ export default function Home() {
   const heroCtaText = homeContent?.heroCtaText || "Discover Astrosomatics";
   const heroCtaLink = homeContent?.heroCtaLink || "https://payhip.com/b/isUBL";
   const heroVideoUrl = homeContent?.heroVideoUrl || "/videos/v2/Cosmic_Wellness_Journey_2.mp4";
+
+  const pathwayItems: PathwayItem[] =
+    homeContent?.pathwayItems && homeContent.pathwayItems.length > 0
+      ? (homeContent.pathwayItems as SanityPathwayItem[]).map((item) => {
+        const preset =
+          PATHWAY_PRESETS[item.themePreset ?? 'marfim'] ?? PATHWAY_PRESETS.marfim
+        return {
+          _key: item._key,
+          title: item.title,
+          subtitle: item.subtitle,
+          href: item.href,
+          ...preset,
+          customBgColor: item.customBgColor?.trim() || undefined,
+          customTitleColor: item.customTitleColor?.trim() || undefined,
+          customSubtitleColor: item.customSubtitleColor?.trim() || undefined,
+        }
+      })
+      : DEFAULT_PATHWAY_ITEMS
+
+  const testimonialsHeading =
+    homeContent?.testimonialsHeading || "Sacred Integrations";
+  const testimonialsSubheading =
+    homeContent?.testimonialsSubheading ||
+    "Hear from those who have journeyed with us.";
+
   const displayTestimonials =
     featuredTestimonials && featuredTestimonials.length > 0
       ? featuredTestimonials
@@ -275,33 +306,195 @@ export default function Home() {
             </div>*/}
           </div>
         </div>
+
+        {/* Pathway Section */}
+        <section
+          aria-label="Explore your path"
+          className="pt-4 pb-20 md:pt-8 md:pb-32 px-4 relative z-10"
+        >
+          <div className="container-custom max-w-5xl mx-auto">
+            <motion.div
+              className="bg-espresso/30 backdrop-blur-md border border-cloth/20 rounded-2xl md:rounded-3xl p-6 sm:p-8 md:p-12 shadow-2xl"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7 }}
+            >
+              <p className="text-center font-lato text-cloth text-base sm:text-lg md:text-xl font-normal leading-relaxed max-w-3xl mx-auto">
+                Explore the wisdom of your inner world. Reconnect with your
+                body. Receive the guidance that calls you deeper. Bring the
+                life within you into form.
+              </p>
+
+              <div className="border-t border-cloth/15 my-6 md:my-8" />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
+                {pathwayItems.map((item, idx) => (
+                  <PathwayCard
+                    key={item._key ?? `${item.title}-${idx}`}
+                    item={item}
+                    index={idx}
+                    onNavigate={navigate}
+                  />
+                ))}
+              </div>
+            </motion.div>
+          </div>
+        </section>
       </div>
 
       {/* Testimonials Section */}
-      <div className="py-20 md:py-32 px-4 relative z-10 bg-dune/90">
+      <div className="py-20 md:py-32 px-4 relative z-10 bg-dune/90 overflow-hidden">
         <div className="container-custom max-w-6xl mx-auto">
-          <div className="text-center mb-16 md:mb-24">
+          <div className="text-center mb-12 md:mb-16">
             <h2 className="font-playfair text-4xl md:text-5xl lg:text-6xl text-gold font-normal capitalize mb-4">
-              Sacred Integrations
+              {testimonialsHeading}
             </h2>
-            <p className="text-clay/80 font-lato text-sm tracking-widest uppercase">
-              Hear from those who have journeyed with us.
+            <p className="text-cloth/85 font-lato text-sm tracking-widest uppercase">
+              {testimonialsSubheading}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
-            {displayTestimonials.map((item, idx) => (
-              <TestimonialCard
-                key={item._id ?? `${item.author}-${idx}`}
-                quote={item.quote}
-                author={item.author}
-              />
-            ))}
-          </div>
+          <TestimonialsCarousel testimonials={displayTestimonials} />
         </div>
       </div>
     </div>
   );
+}
+
+type PathwayPresetKey = 'marfim' | 'cloth' | 'areia-rose' | 'clay'
+
+interface SanityPathwayItem {
+  _key?: string
+  title: string
+  subtitle: string
+  href: string
+  themePreset?: PathwayPresetKey
+  customBgColor?: string
+  customTitleColor?: string
+  customSubtitleColor?: string
+}
+
+interface PathwayItem {
+  _key?: string
+  title: string
+  subtitle: string
+  href: string
+  tintClass: string
+  titleClass: string
+  subtitleClass: string
+  customBgColor?: string
+  customTitleColor?: string
+  customSubtitleColor?: string
+}
+
+const PATHWAY_PRESETS: Record<
+  PathwayPresetKey,
+  Pick<PathwayItem, 'tintClass' | 'titleClass' | 'subtitleClass'>
+> = {
+  marfim: {
+    tintClass: 'bg-marfim',
+    titleClass: 'text-espresso',
+    subtitleClass: 'text-casa',
+  },
+  cloth: {
+    tintClass: 'bg-cloth/70',
+    titleClass: 'text-casa',
+    subtitleClass: 'text-espresso/90',
+  },
+  'areia-rose': {
+    tintClass: 'bg-areia-rose/45',
+    titleClass: 'text-ambar-rustico',
+    subtitleClass: 'text-casa',
+  },
+  clay: {
+    tintClass: 'bg-clay/25',
+    titleClass: 'text-dune',
+    subtitleClass: 'text-espresso/90',
+  },
+}
+
+const DEFAULT_PATHWAY_ITEMS: PathwayItem[] = [
+  {
+    title: 'UNDERSTAND',
+    subtitle: 'Know your inner blueprint.',
+    href: '/natal-chart',
+    ...PATHWAY_PRESETS.marfim,
+  },
+  {
+    title: 'EMBODY',
+    subtitle: 'Return to your body.',
+    href: '/offerings#astrosomatic-session',
+    ...PATHWAY_PRESETS.cloth,
+  },
+  {
+    title: 'RECEIVE',
+    subtitle: 'Listen to inner wisdom.',
+    href: '/offerings#oracle-reading',
+    ...PATHWAY_PRESETS['areia-rose'],
+  },
+  {
+    title: 'CREATE',
+    subtitle: 'Bring your vision to life.',
+    href: '/offerings#the-homecoming-journey',
+    ...PATHWAY_PRESETS.clay,
+  },
+]
+interface PathwayCardProps {
+  item: PathwayItem;
+  index: number;
+  onNavigate: (to: string) => void;
+}
+
+function PathwayCard({ item, index, onNavigate }: PathwayCardProps) {
+  const isExternal = /^https?:\/\//i.test(item.href)
+
+  return (
+    <motion.a
+      href={item.href}
+      target={isExternal ? '_blank' : undefined}
+      rel={isExternal ? 'noopener noreferrer' : undefined}
+      onClick={(e) => {
+        if (isExternal) return
+        e.preventDefault()
+        onNavigate(item.href)
+      }}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.5, delay: index * 0.08 }}
+      className="group relative overflow-hidden rounded-2xl bg-nude px-6 py-5 md:py-6 flex flex-col items-center justify-center text-center shadow-md border border-white/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cloth cursor-pointer"
+    >
+      <span
+        aria-hidden="true"
+        className={`absolute inset-0 transition-opacity duration-300 group-hover:opacity-90 ${item.customBgColor ? '' : item.tintClass
+          }`}
+        style={
+          item.customBgColor ? { backgroundColor: item.customBgColor } : undefined
+        }
+      />
+      <span
+        className={`relative z-10 font-playfair uppercase tracking-[0.14em] text-lg md:text-xl font-bold mb-1 ${item.customTitleColor ? '' : item.titleClass
+          }`}
+        style={
+          item.customTitleColor ? { color: item.customTitleColor } : undefined
+        }
+      >
+        {item.title}
+      </span>
+      <span
+        className={`relative z-10 font-lato text-sm md:text-base font-normal ${item.customSubtitleColor ? '' : item.subtitleClass
+          }`}
+        style={
+          item.customSubtitleColor
+            ? { color: item.customSubtitleColor }
+            : undefined
+        }
+      >
+        {item.subtitle}
+      </span>
+    </motion.a>
+  )
 }
 
 interface FeatureCardProps {
@@ -367,41 +560,243 @@ function ServiceCard({ image, title, description }: ServiceCardProps) {
   );
 }
 
+type DisplayTestimonial = Pick<
+  SanityTestimonial,
+  "author" | "quote" | "role" | "rating"
+> & { _id?: string };
+
+function TestimonialsCarousel({
+  testimonials,
+}: {
+  testimonials: DisplayTestimonial[];
+}) {
+  const [api, setApi] = useState<CarouselApi>();
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+
+  const totalUnique = testimonials.length;
+  // Ensure >= 6 slides in the track when looping so Embla wraps off-screen without dropping peeking side cards.
+  const repeatCount =
+    totalUnique > 1 && totalUnique < 6 ? Math.ceil(6 / totalUnique) : 1;
+
+  const slides = useMemo(
+    () =>
+      Array.from({ length: repeatCount }, (_, cycle) =>
+        testimonials.map((item, idx) => ({
+          item,
+          originalIdx: idx,
+          slideKey: `${item._id ?? item.author}-${cycle}-${idx}`,
+        }))
+      ).flat(),
+    [testimonials, repeatCount]
+  );
+
+  useEffect(() => {
+    if (!api) return;
+
+    const updateState = () => {
+      setSelectedIndex(api.selectedScrollSnap());
+      setCanPrev(api.canScrollPrev());
+      setCanNext(api.canScrollNext());
+    };
+
+    updateState();
+    api.on("select", updateState);
+    api.on("reInit", updateState);
+
+    return () => {
+      api.off("select", updateState);
+      api.off("reInit", updateState);
+    };
+  }, [api]);
+
+  const useLoop = totalUnique > 1;
+  const activeOriginalIdx = totalUnique > 0 ? selectedIndex % totalUnique : 0;
+
+  const scrollToOriginalIndex = (targetOriginalIdx: number) => {
+    if (!api || slides.length === 0) return;
+
+    const totalSlides = slides.length;
+    let bestIdx = targetOriginalIdx;
+    let bestDist = Infinity;
+
+    for (let i = 0; i < totalSlides; i++) {
+      if (i % totalUnique !== targetOriginalIdx) continue;
+      const directDist = Math.abs(i - selectedIndex);
+      const wrapDist = totalSlides - directDist;
+      const dist = Math.min(directDist, wrapDist);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
+    }
+
+    api.scrollTo(bestIdx);
+  };
+
+  return (
+    <div className="relative">
+      <div
+        style={
+          totalUnique > 1
+            ? {
+              maskImage:
+                "linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)",
+            }
+            : undefined
+        }
+      >
+        <Carousel
+          setApi={setApi}
+          opts={{
+            align: "center",
+            loop: useLoop,
+          }}
+          className="w-full"
+        >
+          <CarouselContent className="-ml-4 md:-ml-6 items-stretch py-4">
+            {slides.map(({ item, slideKey }, idx) => {
+              const isActive = idx === selectedIndex;
+
+              return (
+                <CarouselItem
+                  key={slideKey}
+                  // Do not animate transform on CarouselItem: Embla wraps loop slides by snapping translate3d off-screen.
+                  className={`pl-4 md:pl-6 relative ${isActive ? "z-20" : "z-0"
+                    } ${totalUnique === 1
+                      ? "basis-full max-w-3xl mx-auto"
+                      : "basis-[88%] sm:basis-[76%] md:basis-[64%] lg:basis-[56%]"
+                    }`}
+                >
+                  <div
+                    className={`h-full transition-[opacity,transform,filter] duration-500 ease-out ${isActive
+                      ? "opacity-100 scale-100 blur-0"
+                      : "opacity-55 scale-[0.93] blur-[0.4px] hover:opacity-75 hover:blur-0"
+                      }`}
+                  >
+                    <TestimonialCard
+                      quote={item.quote}
+                      author={item.author}
+                      role={item.role}
+                      rating={item.rating}
+                      isActive={isActive}
+                    />
+                  </div>
+                </CarouselItem>
+              );
+            })}
+          </CarouselContent>
+        </Carousel>
+      </div>
+
+      {totalUnique > 1 && (
+        <div className="mt-8 md:mt-10 flex items-center justify-center gap-5">
+          <button
+            type="button"
+            onClick={() => api?.scrollPrev()}
+            disabled={!canPrev}
+            aria-label="Previous testimonial"
+            className="h-10 w-10 rounded-full flex items-center justify-center bg-cloth/15 text-cloth border border-cloth/25 backdrop-blur-sm transition-all duration-300 hover:bg-cloth hover:text-espresso disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cloth"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+
+          <div
+            className="flex items-center gap-2"
+            role="tablist"
+            aria-label="Testimonial slides"
+          >
+            {testimonials.map((item, idx) => {
+              const active = idx === activeOriginalIdx;
+              return (
+                <button
+                  key={item._id ?? `${item.author}-${idx}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-label={`Go to testimonial ${idx + 1}`}
+                  onClick={() => scrollToOriginalIndex(idx)}
+                  className={`h-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cloth ${active
+                    ? "w-7 bg-cloth"
+                    : "w-2 bg-cloth/35 hover:bg-cloth/65"
+                    }`}
+                />
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => api?.scrollNext()}
+            disabled={!canNext}
+            aria-label="Next testimonial"
+            className="h-10 w-10 rounded-full flex items-center justify-center bg-cloth/15 text-cloth border border-cloth/25 backdrop-blur-sm transition-all duration-300 hover:bg-cloth hover:text-espresso disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cloth"
+          >
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 interface TestimonialCardProps {
   quote: string;
   author: string;
+  role?: string;
+  rating?: number;
+  isActive?: boolean;
 }
 
-function TestimonialCard({ quote, author }: TestimonialCardProps) {
+function TestimonialCard({
+  quote,
+  author,
+  role,
+  rating = 5,
+  isActive = true,
+}: TestimonialCardProps) {
+  const starCount = Math.max(1, Math.min(5, Math.round(rating || 5)));
+
   return (
-    <motion.div
-      className="bg-card/80 backdrop-blur-md p-8 md:p-12 rounded-3xl md:rounded-[2.5rem] shadow-lg border border-white/50 relative"
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7 }}
-      viewport={{ once: true }}
+    <div
+      className={`h-full backdrop-blur-md p-8 md:p-12 rounded-3xl md:rounded-[2.5rem] border relative flex flex-col justify-between transition-colors duration-500 ${isActive
+        ? "bg-card/90 shadow-xl border-white/55"
+        : "bg-card/70 shadow-none border-white/20"
+        }`}
     >
-      <div className="absolute top-4 left-4 md:top-8 md:left-8 text-gold/20 text-4xl md:text-6xl font-prata tracking-widest uppercase font-light leading-none">
+      <div className="absolute top-4 left-4 md:top-8 md:left-8 text-gold/20 text-4xl md:text-6xl font-prata tracking-widest uppercase font-light leading-none pointer-events-none">
         &ldquo;
       </div>
-      <div className="relative z-10">
-        <div className="flex items-center mb-6 md:mb-8 gap-1">
-          {[1, 2, 3, 4, 5].map((_, index) => (
-            <Star
-              key={index}
-              className="h-4 w-4 md:h-5 md:w-5 text-gold"
-              fill="currentColor"
-            />
-          ))}
+      <div className="relative z-10 flex-1 flex flex-col justify-between">
+        <div>
+          <div className="flex items-center mb-6 md:mb-8 gap-1">
+            {Array.from({ length: starCount }).map((_, index) => (
+              <Star
+                key={index}
+                className="h-4 w-4 md:h-5 md:w-5 text-gold"
+                fill="currentColor"
+              />
+            ))}
+          </div>
+          <p className="font-lato font-light text-espresso leading-relaxed md:leading-loose text-base md:text-lg mb-6 md:mb-8 italic">
+            {quote}
+          </p>
         </div>
-        <p className="font-lato font-light text-espresso leading-relaxed md:leading-loose text-base md:text-lg mb-6 md:mb-8 italic">
-          {quote}
-        </p>
-        <p className="font-playfair text-espresso uppercase tracking-widest text-xs md:text-sm">
-          — {author}
-        </p>
+        <div>
+          <p className="font-playfair text-espresso uppercase tracking-widest text-xs md:text-sm">
+            — {author}
+          </p>
+          {role && (
+            <p className="font-lato text-casa/80 text-xs tracking-wide mt-1">
+              {role}
+            </p>
+          )}
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 

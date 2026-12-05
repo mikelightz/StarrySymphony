@@ -418,7 +418,7 @@ const DEFAULT_PATHWAY_ITEMS: PathwayItem[] = [
   {
     title: 'UNDERSTAND',
     subtitle: 'Know your inner blueprint.',
-    href: '/natal-chart',
+    href: '/offerings#astrology-reading',
     ...PATHWAY_PRESETS.marfim,
   },
   {

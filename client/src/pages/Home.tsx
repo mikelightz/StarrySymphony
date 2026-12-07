@@ -11,6 +11,9 @@ import {
 } from "@/components/ui/carousel";
 import { fadeIn, slideUp } from "@/lib/animations";
 import { useSanityQuery } from "@/hooks/useSanity";
+import imageUrlBuilder from '@sanity/image-url'
+import { client } from '@/lib/sanity'
+import { PortableText } from '@portabletext/react'
 
 interface SanityTestimonial {
   _id: string
@@ -48,6 +51,20 @@ export default function Home() {
   const heroCtaText = homeContent?.heroCtaText || "Discover Astrosomatics";
   const heroCtaLink = homeContent?.heroCtaLink || "https://payhip.com/b/isUBL";
   const heroVideoUrl = homeContent?.heroVideoUrl || "/videos/v2/Cosmic_Wellness_Journey_2.mp4";
+
+  const builder = imageUrlBuilder(client)
+
+  function urlForMissionImage(source: unknown) {
+    if (!source) return null
+    return builder.image(source).width(900).auto('format').url()
+  }
+  const missionHeading = homeContent?.missionHeading || 'OUR MISSION'
+  const missionImageUrl =
+    urlForMissionImage(homeContent?.missionImage) || '/images/v2/IMG_0470.JPG'
+  const missionCtaText = homeContent?.missionCtaText || 'Read More'
+  const missionBlocks = Array.isArray(homeContent?.missionText)
+    ? homeContent.missionText
+    : null
 
   const pathwayItems: PathwayItem[] =
     homeContent?.pathwayItems && homeContent.pathwayItems.length > 0
@@ -201,8 +218,8 @@ export default function Home() {
               >
                 <div className="relative w-[85%] aspect-[4/5] sm:aspect-[3/4] opacity-100">
                   <img
-                    src="/images/v2/IMG_0470.JPG"
-                    alt="Embodiment Practice"
+                    src={missionImageUrl}
+                    alt={missionHeading}
                     className="w-full h-full object-cover shadow-2xl rounded-sm"
                   />
                   {/* Decorative background block shifted slightly left and down */}
@@ -219,32 +236,38 @@ export default function Home() {
               >
                 <div className="space-y-4 md:space-y-6 lg:space-y-8">
                   <h2 className="font-playfair text-3xl sm:text-3xl md:text-5xl lg:text-6xl text-gold font-normal capitalize drop-shadow-sm leading-none">
-                    OUR MISSION
+                    {missionHeading}
                   </h2>
 
                   {/* Clean standard text block, rescaled to normal mobile sizes */}
                   <div className="space-y-4 md:space-y-6 font-lato text-cloth text-sm md:text-lg leading-relaxed md:leading-relaxed font-light drop-shadow-md">
-                    <p>
-                      At OmFlor Wellness, we believe that true transformation
-                      happens when we align with both our inner wisdom and the
-                      natural rhythms that surround us. Our approach combines
-                      somatic embodiment practices, astrological & ancestral
-                      wisdom, and psycho-spiritual guidance to help you
-                      reconnect and reimagine yourself in a holistic way.
-                    </p>
-                    <p>
-                      Through intentional practices and gentle awareness, we
-                      create a nurturing space for you to honor your body's
-                      wisdom and harness the power of celestial cycles for
-                      profound personal and creative expression.
-                    </p>
+                    {missionBlocks && missionBlocks.length > 0 ? (
+                      <PortableText value={missionBlocks} />
+                    ) : (
+                      <>
+                        <p>
+                          At OmFlor Wellness, we believe that true transformation
+                          happens when we align with both our inner wisdom and the
+                          natural rhythms that surround us. Our approach combines
+                          somatic embodiment practices, astrological & ancestral
+                          wisdom, and psycho-spiritual guidance to help you
+                          reconnect and reimagine yourself in a holistic way.
+                        </p>
+                        <p>
+                          Through intentional practices and gentle awareness, we
+                          create a nurturing space for you to honor your body's
+                          wisdom and harness the power of celestial cycles for
+                          profound personal and creative expression.
+                        </p>
+                      </>
+                    )}
                   </div>
 
                   <button
-                    onClick={() => navigate("/about")}
+                    onClick={() => navigate('/about')}
                     className="bg-cloth text-dune hover:bg-white hover:text-black px-8 py-3 rounded-sm transition-all duration-300 font-lato tracking-widest text-xs uppercase mt-6"
                   >
-                    Read More
+                    {missionCtaText}
                   </button>
                 </div>
               </motion.div>

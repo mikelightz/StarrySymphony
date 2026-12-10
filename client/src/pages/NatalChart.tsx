@@ -10,7 +10,14 @@ import {
   Sparkles,
   Check,
   ChevronsUpDown,
+  ArrowRight,
 } from "lucide-react";
+import { HeadingReveal } from "@/components/EditorialReveal";
+import {
+  EDITORIAL_EASE,
+  fadeIn,
+  slideUp,
+} from "@/lib/animations";
 import { Equator, Body, Observer, SiderealTime, GeoVector, Ecliptic } from "astronomy-engine";
 import { fromZonedTime } from "date-fns-tz";
 import {
@@ -28,20 +35,6 @@ import {
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-
-// --- Animation Variants ---
-const fadeIn = {
-  hidden: { opacity: 0, y: 10 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
-};
-const slideUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: (custom: number = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, delay: custom * 0.1 },
-  }),
-};
 
 // --- Interfaces and Static Data ---
 interface Placement {
@@ -663,11 +656,11 @@ export default function NatalChart() {
   }, [showForm, results]);
 
   return (
-    <div className="min-h-screen bg-background py-20">
+    <div className="min-h-screen bg-background pt-28 pb-24 md:pt-36 md:pb-32">
       <div className="container-custom max-w-4xl">
         {/* Hero Section */}
         <motion.div
-          className="text-center mb-16"
+          className="text-center mb-16 md:mb-20"
           initial="hidden"
           animate="visible"
           variants={fadeIn}
@@ -677,9 +670,14 @@ export default function NatalChart() {
               <Sparkles className="h-12 w-12 text-gold" />
             </div>
           </div>
-          <h1 className="font-playfair tracking-widest uppercase font-light text-4xl md:text-5xl font-bold text-foreground mb-6">
+          <HeadingReveal
+            as="h1"
+            animateOnMount
+            wrapperClassName="mb-6"
+            className="font-playfair tracking-widest uppercase font-light text-4xl md:text-5xl font-bold text-foreground"
+          >
             Unlock Your Cosmic Blueprint
-          </h1>
+          </HeadingReveal>
           <p className="text-lg text-gray-700 max-w-3xl mx-auto leading-relaxed">
             Enter your birth details below to generate your personalized natal
             chart—your sacred map of soul, psyche, and soma...
@@ -690,14 +688,18 @@ export default function NatalChart() {
           <>
             {/* Why It Matters Section */}
             <motion.div
-              className="mb-16 text-center"
+              className="mb-16 md:mb-20 text-center"
               initial="hidden"
               animate="visible"
               variants={slideUp}
             >
-              <h2 className="font-playfair tracking-widest uppercase font-light text-3xl text-foreground mb-6">
+              <HeadingReveal
+                as="h2"
+                wrapperClassName="mb-6"
+                className="font-playfair tracking-widest uppercase font-light text-3xl text-foreground"
+              >
                 You are more than your Sun sign.
-              </h2>
+              </HeadingReveal>
               <p className="text-lg text-gray-700 max-w-2xl mx-auto leading-relaxed">
                 Your natal chart is a unique celestial imprint of the exact
                 moment you took your first breath. It reveals the cosmic
@@ -707,17 +709,21 @@ export default function NatalChart() {
 
             {/* What You'll Receive Section */}
             <motion.div
-              className="mb-16"
+              className="mb-16 md:mb-20"
               initial="hidden"
               animate="visible"
               variants={slideUp}
-              custom={0.2}
+              custom={0.12}
             >
-              <h2 className="font-playfair tracking-widest uppercase font-light text-3xl text-foreground text-center mb-8">
+              <HeadingReveal
+                as="h2"
+                wrapperClassName="mb-8 text-center"
+                className="font-playfair tracking-widest uppercase font-light text-3xl text-foreground"
+              >
                 What You'll Receive
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div className="bg-white rounded-lg p-6 shadow-md text-center">
+              </HeadingReveal>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+                <div className="bg-white/95 rounded-2xl border border-border/20 p-6 shadow-[0_8px_28px_rgba(60,42,30,0.07)] text-center transition-all duration-500 ease-out hover:-translate-y-1">
                   <Sun className="h-8 w-8 text-copper mx-auto mb-4" />
                   <h3 className="font-semibold text-foreground mb-2">
                     A Full Natal Chart
@@ -726,7 +732,7 @@ export default function NatalChart() {
                     Your complete cosmic blueprint
                   </p>
                 </div>
-                <div className="bg-white rounded-lg p-6 shadow-md text-center">
+                <div className="bg-white/95 rounded-2xl border border-border/20 p-6 shadow-[0_8px_28px_rgba(60,42,30,0.07)] text-center transition-all duration-500 ease-out hover:-translate-y-1">
                   <Moon className="h-8 w-8 text-forest mx-auto mb-4" />
                   <h3 className="font-semibold text-foreground mb-2">
                     Your Big Three
@@ -735,7 +741,7 @@ export default function NatalChart() {
                     Sun, Moon, and Rising explained
                   </p>
                 </div>
-                <div className="bg-white rounded-lg p-6 shadow-md text-center">
+                <div className="bg-white/95 rounded-2xl border border-border/20 p-6 shadow-[0_8px_28px_rgba(60,42,30,0.07)] text-center transition-all duration-500 ease-out hover:-translate-y-1">
                   <Star className="h-8 w-8 text-gold mx-auto mb-4" />
                   <h3 className="font-semibold text-foreground mb-2">
                     Bonus Content
@@ -749,15 +755,19 @@ export default function NatalChart() {
 
             {/* Form Section */}
             <motion.div
-              className="bg-white rounded-lg shadow-lg p-8"
+              className="bg-white/95 rounded-2xl border border-border/20 shadow-[0_12px_40px_rgba(35,20,12,0.08)] p-8 md:p-10"
               initial="hidden"
               animate="visible"
               variants={slideUp}
-              custom={0.4}
+              custom={0.24}
             >
-              <h2 className="font-playfair tracking-widest uppercase font-light text-3xl text-foreground text-center mb-8">
+              <HeadingReveal
+                as="h2"
+                wrapperClassName="mb-8 text-center"
+                className="font-playfair tracking-widest uppercase font-light text-3xl text-foreground"
+              >
                 Begin Below:
-              </h2>
+              </HeadingReveal>
               <form onSubmit={calculateChart} className="space-y-6">
                 <div>
                   <label
@@ -895,20 +905,23 @@ export default function NatalChart() {
                 </div>
                 <button
                   type="submit"
-                  className="w-full bg-dune text-white py-3 px-6 rounded-lg font-semibold hover:bg-dune/90 transition duration-300 transform hover:scale-105 disabled:bg-gray-400 disabled:opacity-50 disabled:hover:scale-100"
+                  className="group w-full inline-flex items-center justify-center gap-2.5 bg-dune text-white py-3.5 px-9 rounded-full font-lato tracking-widest text-xs uppercase hover:bg-dune/90 transition-all duration-500 ease-out shadow-[0_8px_24px_rgba(60,42,30,0.1)] disabled:bg-gray-400 disabled:opacity-50"
                   disabled={isLoading}
                 >
-                  {isLoading ? "Decoding the Cosmos..." : "Generate My Chart"}
+                  <span>{isLoading ? "Decoding the Cosmos..." : "Generate My Chart"}</span>
+                  {!isLoading && (
+                    <ArrowRight className="h-4 w-4 transition-transform duration-500 ease-out group-hover:translate-x-1" />
+                  )}
                 </button>
               </form>
             </motion.div>
           </>
         ) : (
           <motion.div
-            className="bg-white rounded-lg shadow-lg p-8"
-            initial={{ opacity: 0, scale: 0.9 }}
+            className="bg-white/95 rounded-2xl border border-border/20 shadow-[0_12px_40px_rgba(35,20,12,0.08)] p-8 md:p-10"
+            initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.9, ease: EDITORIAL_EASE }}
           >
             <div className="text-center mb-8">
               <div className="flex justify-center mb-4">
@@ -1008,9 +1021,9 @@ export default function NatalChart() {
                       <button
                         onClick={handleSendEmail}
                         disabled={isSendingEmail || !emailInput}
-                        className={`py-3 px-6 rounded-lg font-semibold transition duration-300 whitespace-nowrap ${isSendingEmail || !emailInput
+                        className={`py-3.5 px-8 rounded-full font-lato tracking-widest text-xs uppercase transition-all duration-500 ease-out whitespace-nowrap ${isSendingEmail || !emailInput
                             ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                            : "bg-dune text-white hover:bg-dune/90 transform hover:scale-105"
+                            : "bg-dune text-white hover:bg-dune/90"
                           }`}
                       >
                         {isSendingEmail ? "Sending..." : "Send to Email"}
@@ -1026,7 +1039,7 @@ export default function NatalChart() {
               <div className="text-center pt-8 border-t border-gray-100">
                 <button
                   onClick={resetForm}
-                  className="inline-block bg-gray-200 text-foreground py-3 px-8 rounded-lg font-semibold hover:bg-gray-300 transition duration-300"
+                  className="inline-block bg-gray-200 text-foreground py-3.5 px-9 rounded-full font-lato tracking-widest text-xs uppercase hover:bg-gray-300 transition-all duration-500 ease-out"
                 >
                   Calculate Another Chart
                 </button>

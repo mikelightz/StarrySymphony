@@ -57,17 +57,25 @@ export default function Footer() {
           <div className="flex justify-center space-x-6 mt-4">
             <a
               href="/privacy"
-              className="hover:text-gold transition duration-300"
+              className="group inline-block hover:text-gold transition duration-500 ease-out"
               onClick={(e) => handleNav(e, "/privacy")}
             >
-              Privacy Policy
+              <span>Privacy Policy</span>
+              <span
+                aria-hidden="true"
+                className="block h-[1px] w-full bg-gold origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-out"
+              />
             </a>
             <a
               href="/terms"
-              className="hover:text-gold transition duration-300"
+              className="group inline-block hover:text-gold transition duration-500 ease-out"
               onClick={(e) => handleNav(e, "/terms")}
             >
-              Terms of Service
+              <span>Terms of Service</span>
+              <span
+                aria-hidden="true"
+                className="block h-[1px] w-full bg-gold origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-out"
+              />
             </a>
           </div>
         </div>

@@ -1,22 +1,29 @@
 import { motion } from "framer-motion";
-import { fadeIn, slideUp } from "@/lib/animations";
+import { ArrowRight } from "lucide-react";
+import { HeadingReveal } from "@/components/EditorialReveal";
+import { EDITORIAL_EASE, EDITORIAL_VIEWPORT, fadeIn } from "@/lib/animations";
 import { Link } from "wouter";
 import { MoonPhasesSVG } from "@/components/CelestialIllustrations";
 
 export default function MoonMasterclass() {
   return (
-    <div className="pt-24 pb-16 bg-neutral bg-opacity-20">
+    <div className="pt-28 pb-24 md:pt-36 md:pb-32 bg-neutral bg-opacity-20">
       <div className="container-custom max-w-5xl">
         {/* Hero Section */}
-        <motion.div 
-          className="text-center mb-16"
+        <motion.div
+          className="text-center mb-16 md:mb-20"
           initial="hidden"
           animate="visible"
           variants={fadeIn}
         >
-          <h1 className="font-playfair tracking-widest uppercase font-light text-4xl md:text-5xl text-foreground mb-6">
+          <HeadingReveal
+            as="h1"
+            animateOnMount
+            wrapperClassName="mb-6"
+            className="font-playfair tracking-widest uppercase font-light text-4xl md:text-5xl text-foreground"
+          >
             Unlock Your Inner Wisdom with the Moon Masterclass
-          </h1>
+          </HeadingReveal>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
             Journey through the lunar cycles for profound self-discovery, emotional balance, and embodied living.
           </p>
@@ -27,11 +34,11 @@ export default function MoonMasterclass() {
         
         {/* The Promise Section */}
         <motion.div
-          className="bg-white p-8 md:p-12 rounded-xl shadow-md mb-12"
-          initial={{ opacity: 0, y: 20 }}
+          className="bg-white/95 p-8 md:p-12 rounded-2xl border border-border/20 shadow-[0_8px_28px_rgba(60,42,30,0.07)] mb-12"
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
+          transition={{ duration: 0.95, ease: EDITORIAL_EASE }}
+          viewport={EDITORIAL_VIEWPORT}
         >
           <h2 className="font-playfair tracking-widest uppercase font-light text-3xl text-copper mb-6 text-center">
             Are You Ready to Align with Nature's Rhythm?
@@ -48,11 +55,11 @@ export default function MoonMasterclass() {
         
         {/* Course Content Section */}
         <motion.div
-          className="bg-white p-8 md:p-12 rounded-xl shadow-md mb-12"
-          initial={{ opacity: 0, y: 20 }}
+          className="bg-white/95 p-8 md:p-12 rounded-2xl border border-border/20 shadow-[0_8px_28px_rgba(60,42,30,0.07)] mb-12"
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
+          transition={{ duration: 0.95, ease: EDITORIAL_EASE }}
+          viewport={EDITORIAL_VIEWPORT}
         >
           <h2 className="font-playfair tracking-widest uppercase font-light text-3xl text-foreground mb-10 text-center">
             What You'll Discover in the Masterclass:
@@ -171,11 +178,11 @@ export default function MoonMasterclass() {
         
         {/* Who Is This For? Section */}
         <motion.div
-          className="bg-white p-8 md:p-12 rounded-xl shadow-md mb-12"
-          initial={{ opacity: 0, y: 20 }}
+          className="bg-white/95 p-8 md:p-12 rounded-2xl border border-border/20 shadow-[0_8px_28px_rgba(60,42,30,0.07)] mb-12"
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
+          transition={{ duration: 0.95, ease: EDITORIAL_EASE }}
+          viewport={EDITORIAL_VIEWPORT}
         >
           <h2 className="font-playfair tracking-widest uppercase font-light text-3xl text-foreground mb-8 text-center">
             Is This Masterclass For You?
@@ -231,11 +238,11 @@ export default function MoonMasterclass() {
         
         {/* About Instructor Section */}
         <motion.div
-          className="bg-white p-8 md:p-12 rounded-xl shadow-md mb-12"
-          initial={{ opacity: 0, y: 20 }}
+          className="bg-white/95 p-8 md:p-12 rounded-2xl border border-border/20 shadow-[0_8px_28px_rgba(60,42,30,0.07)] mb-12"
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
+          transition={{ duration: 0.95, ease: EDITORIAL_EASE }}
+          viewport={EDITORIAL_VIEWPORT}
         >
           <div className="flex flex-col md:flex-row items-center gap-8">
             <div className="md:w-1/3">
@@ -264,11 +271,11 @@ export default function MoonMasterclass() {
         
         {/* Benefits Section */}
         <motion.div
-          className="bg-white p-8 md:p-12 rounded-xl shadow-md mb-12"
-          initial={{ opacity: 0, y: 20 }}
+          className="bg-white/95 p-8 md:p-12 rounded-2xl border border-border/20 shadow-[0_8px_28px_rgba(60,42,30,0.07)] mb-12"
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
+          transition={{ duration: 0.95, ease: EDITORIAL_EASE }}
+          viewport={EDITORIAL_VIEWPORT}
         >
           <h2 className="font-playfair tracking-widest uppercase font-light text-3xl text-foreground mb-8 text-center">
             What You'll Gain:
@@ -369,11 +376,11 @@ export default function MoonMasterclass() {
         
         {/* Testimonials Section */}
         <motion.div
-          className="bg-white p-8 md:p-12 rounded-xl shadow-md mb-12"
-          initial={{ opacity: 0, y: 20 }}
+          className="bg-white/95 p-8 md:p-12 rounded-2xl border border-border/20 shadow-[0_8px_28px_rgba(60,42,30,0.07)] mb-12"
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
+          transition={{ duration: 0.95, ease: EDITORIAL_EASE }}
+          viewport={EDITORIAL_VIEWPORT}
         >
           <h2 className="font-playfair tracking-widest uppercase font-light text-3xl text-foreground mb-10 text-center">
             What Our Students Say
@@ -405,20 +412,25 @@ export default function MoonMasterclass() {
         
         {/* Enrollment Section */}
         <motion.div
-          className="bg-foreground text-white p-8 md:p-12 rounded-xl shadow-md mb-12 text-center"
-          initial={{ opacity: 0, y: 20 }}
+          className="bg-foreground text-white p-8 md:p-12 rounded-2xl shadow-[0_12px_40px_rgba(35,20,12,0.12)] mb-12 text-center"
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
+          transition={{ duration: 0.95, ease: EDITORIAL_EASE }}
+          viewport={EDITORIAL_VIEWPORT}
         >
-          <h2 className="font-playfair tracking-widest uppercase font-light text-3xl mb-6">
+          <HeadingReveal
+            as="h2"
+            wrapperClassName="mb-6"
+            className="font-playfair tracking-widest uppercase font-light text-3xl"
+          >
             Ready to Begin Your Lunar Journey?
-          </h2>
+          </HeadingReveal>
           <p className="text-xl mb-8">Investment: $197</p>
-          
+
           <Link href="/shop">
-            <button className="bg-gold hover:bg-opacity-90 text-white px-8 py-4 rounded-lg text-lg font-medium transition duration-300 transform hover:scale-105">
-              Enroll in the Moon Masterclass Now
+            <button className="group inline-flex items-center gap-2.5 bg-gold hover:bg-opacity-90 text-white px-9 py-3.5 rounded-full text-sm tracking-widest uppercase font-lato transition-all duration-500 ease-out">
+              <span>Enroll in the Moon Masterclass Now</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-500 ease-out group-hover:translate-x-1" />
             </button>
           </Link>
           
@@ -429,11 +441,11 @@ export default function MoonMasterclass() {
         
         {/* FAQ Section */}
         <motion.div
-          className="bg-white p-8 md:p-12 rounded-xl shadow-md mb-12"
-          initial={{ opacity: 0, y: 20 }}
+          className="bg-white/95 p-8 md:p-12 rounded-2xl border border-border/20 shadow-[0_8px_28px_rgba(60,42,30,0.07)] mb-12"
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
+          transition={{ duration: 0.95, ease: EDITORIAL_EASE }}
+          viewport={EDITORIAL_VIEWPORT}
         >
           <h2 className="font-playfair tracking-widest uppercase font-light text-3xl text-foreground mb-8 text-center">
             Frequently Asked Questions

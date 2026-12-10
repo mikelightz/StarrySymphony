@@ -164,12 +164,12 @@
 
   .tab-underline::after {
     content: "";
-    @apply absolute w-0 h-[1px] bottom-[-4px] left-0 bg-dune transition-all duration-500 ease-out;
+    @apply absolute left-0 bottom-[-4px] w-full h-[1px] bg-dune origin-left scale-x-0 transition-transform duration-500 ease-out;
   }
 
   .tab-underline:hover::after,
   .active-tab::after {
-    @apply w-full;
+    @apply scale-x-100;
   }
 }
 

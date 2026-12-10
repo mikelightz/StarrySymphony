@@ -2,7 +2,13 @@ import { useState, useEffect } from 'react';
 import { createImageUrlBuilder } from '@sanity/image-url';
 import { client } from '../sanityClient'; // Adjust path to your sanityClient.js file
 import { motion } from 'framer-motion';
-import { fadeIn } from '@/lib/animations';
+import { ArrowRight } from 'lucide-react';
+import { HeadingReveal } from '@/components/EditorialReveal';
+import {
+  EDITORIAL_EASE,
+  EDITORIAL_VIEWPORT,
+  imageBreathReveal,
+} from '@/lib/animations';
 import ReadMore from "@/components/ReadMore";
 
 interface ExploreItem {
@@ -82,19 +88,19 @@ export default function Offerings() {
   }
 
   return (
-    <div className="pt-24 pb-16">
+    <div className="pt-28 pb-24 md:pt-36 md:pb-32">
       <div className="container-custom max-w-4xl">
-        <motion.h1
-          className="font-playfair tracking-widest uppercase font-light text-4xl md:text-5xl text-center mb-16 text-foreground"
-          initial="hidden"
-          animate="visible"
-          variants={fadeIn}
+        <HeadingReveal
+          as="h1"
+          animateOnMount
+          wrapperClassName="mb-16 md:mb-20 text-center"
+          className="font-playfair tracking-widest uppercase font-light text-4xl md:text-5xl text-foreground"
         >
           Offerings
-        </motion.h1>
+        </HeadingReveal>
 
         {/* Map through the dynamic Sanity offerings */}
-        {offerings.map((offering) => {
+        {offerings.map((offering, idx) => {
           const titleSlug = toAnchorId(offering.title);
           const anchorId = offering.slug?.current || titleSlug || offering._id;
 
@@ -103,32 +109,42 @@ export default function Offerings() {
               key={offering._id}
               id={anchorId}
               data-title-slug={titleSlug || undefined}
-              className="mb-20 scroll-mt-28"
-              initial={{ opacity: 0, y: 20 }}
+              className="mb-20 md:mb-24 scroll-mt-28"
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              viewport={{ once: true }}
+              transition={{
+                duration: 0.95,
+                ease: EDITORIAL_EASE,
+                delay: idx === 0 ? 0 : 0.08,
+              }}
+              viewport={EDITORIAL_VIEWPORT}
             >
-              <div className="bg-muted/40 p-8 rounded-xl shadow-md">
-                <div className="flex flex-col md:flex-row gap-8">
+              <div className="bg-muted/35 backdrop-blur-sm p-8 md:p-10 rounded-2xl border border-white/25 shadow-[0_8px_28px_rgba(60,42,30,0.07)] transition-all duration-500 ease-out hover:shadow-[0_12px_36px_rgba(60,42,30,0.1)]">
+                <div className="flex flex-col md:flex-row gap-8 md:gap-10">
 
                   {/* Image rendering (handling Sanity image URLs) */}
                   {offering.image && (
-                    <div className="md:w-1/3 rounded-lg overflow-hidden">
+                    <motion.div
+                      className="group md:w-1/3 rounded-xl overflow-hidden shadow-[0_8px_24px_rgba(60,42,30,0.08)]"
+                      initial="hidden"
+                      whileInView="visible"
+                      viewport={EDITORIAL_VIEWPORT}
+                      variants={imageBreathReveal}
+                    >
                       <img
                         src={urlFor(offering.image).url()}
                         alt={offering.title}
-                        className="w-full aspect-[3/4] object-cover"
+                        className="w-full aspect-[3/4] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                       />
-                    </div>
+                    </motion.div>
                   )}
 
                   <div className="md:w-2/3">
                     <h2 className="font-playfair tracking-widest uppercase font-light text-2xl mb-4 text-copper">
                       {offering.title}
                     </h2>
-                    <p className="text-espresso mb-4">{offering.subtitle}</p>
-                    <p className="text-espresso mb-4">{offering.description}</p>
+                    <p className="text-espresso mb-4 leading-relaxed">{offering.subtitle}</p>
+                    <p className="text-espresso mb-4 leading-relaxed">{offering.description}</p>
 
                     {/* Render dynamic bullet items if they exist */}
                     {offering.exploreList && offering.exploreList.length > 0 && (
@@ -153,14 +169,15 @@ export default function Offerings() {
                     )}
 
                     {/* CTA Button */}
-                    <div className="flex flex-col sm:flex-row gap-4">
+                    <div className="flex flex-col sm:flex-row gap-4 mt-6">
                       <a
                         href={offering.externalUrl || "#"}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="bg-ambar-rustico text-cloth px-6 py-3 rounded-lg text-center hover:bg-opacity-90 active:scale-95 transform transition-transform duration-100 w-full sm:w-auto"
+                        className="group inline-flex items-center justify-center gap-2.5 bg-ambar-rustico text-cloth px-9 py-3.5 rounded-full text-center font-lato tracking-widest text-xs uppercase hover:bg-opacity-90 active:scale-[0.98] transition-all duration-500 ease-out w-full sm:w-auto shadow-[0_6px_20px_rgba(60,42,30,0.08)]"
                       >
-                        {offering.ctaLabel || "RESERVE YOUR SPOT"}
+                        <span>{offering.ctaLabel || "RESERVE YOUR SPOT"}</span>
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-500 ease-out group-hover:translate-x-1" />
                       </a>
                     </div>
 

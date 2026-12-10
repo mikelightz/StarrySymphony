@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useLocation } from "wouter";
 import { Star, Moon, Heart, ArrowLeft, ArrowRight } from "lucide-react";
 import MoonPhases from "@/components/MoonPhases";
@@ -10,6 +10,8 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import { fadeIn, slideUp } from "@/lib/animations";
+import { HeadingReveal } from "@/components/EditorialReveal";
+import { EDITORIAL_EASE, EDITORIAL_VIEWPORT } from "@/lib/animations";
 import { useSanityQuery } from "@/hooks/useSanity";
 import imageUrlBuilder from '@sanity/image-url'
 import { client } from '@/lib/sanity'
@@ -41,6 +43,18 @@ const DEFAULT_TESTIMONIALS: Array<Pick<SanityTestimonial, 'author' | 'quote'> & 
 export default function Home() {
   const [_, navigate] = useLocation();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const missionRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: missionScrollProgress } = useScroll({
+    target: missionRef,
+    offset: ["start end", "end start"],
+  });
+  const smoothMissionProgress = useSpring(missionScrollProgress, {
+    stiffness: 120,
+    damping: 24,
+    mass: 0.4,
+  });
+  const portraitY = useTransform(smoothMissionProgress, [0, 1], [18, -18]);
+  const accentBlockY = useTransform(smoothMissionProgress, [0, 1], [-14, 14]);
   const { data: homeContent } = useSanityQuery<any>(`*[_id == "homePage"][0]`);
   const { data: featuredTestimonials } = useSanityQuery<SanityTestimonial[]>(
     `*[_type == "testimonial" && featured == true] | order(_createdAt asc)`
@@ -107,10 +121,16 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-cloth">
       <div
-        className="bg-cover bg-center bg-no-repeat w-full"
+        className="relative bg-cover bg-center bg-no-repeat w-full overflow-hidden"
         style={{ backgroundImage: "url('/images/textures/texture-3.png')" }}
       >
+        {/* Soft left-side scrim on desktop to keep text & button crisp over bright texture */}
+        <div
+          aria-hidden="true"
+          className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-espresso/55 via-espresso/25 to-transparent z-[5]"
+        />
         <div className="absolute inset-0 bg-noise bg-repeat pointer-events-none opacity-0 mix-blend-overlay" />
+
         {/* Hero Section */}
         <div className="pt-24 pb-16 md:pt-40 md:pb-32 px-4 relative z-10">
           <div className="container-custom max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
@@ -120,12 +140,12 @@ export default function Home() {
               variants={fadeIn}
               className="flex-1 text-center lg:text-left z-20"
             >
-              <h1 className="font-playfair text-5xl md:text-7xl lg:text-[6rem] text-cloth mb-6 md:mb-8 capitalize tracking-normal leading-[1.1] whitespace-pre-line">
+              <h1 className="font-playfair text-5xl md:text-7xl lg:text-[6rem] text-cloth mb-6 md:mb-8 capitalize tracking-normal leading-[1.1] whitespace-pre-line drop-shadow-[0_2px_14px_rgba(24,14,8,0.28)]">
                 {heroHeading}
               </h1>
 
               <motion.p
-                className="text-cloth/90 md:text-espresso font-lato text-base md:text-xl font-light mb-8 md:mb-12 max-w-lg mx-auto lg:mx-0 leading-relaxed drop-shadow-md"
+                className="text-cloth/95 font-lato text-base md:text-xl font-normal mb-8 md:mb-12 max-w-lg mx-auto lg:mx-0 leading-relaxed drop-shadow-[0_2px_10px_rgba(24,14,8,0.45)]"
                 initial="hidden"
                 animate="visible"
                 variants={slideUp}
@@ -140,8 +160,7 @@ export default function Home() {
                 custom={0.3}
               >
                 <button
-                  className="bg-black/10 backdrop-blur-md text-terracota border border-terracota/30 hover:bg-terracota/80 hover:text-white hover:border-transparent px-8 py-4 rounded-full transition-all duration-300 font-lato tracking-widest text-sm uppercase shadow-lg shadow-terracota/10"
-                  style={{ backgroundColor: "hsl(var(--terracota) / 0.15)" }}
+                  className="group inline-flex items-center gap-2.5 bg-espresso/85 backdrop-blur-md text-cloth border border-cloth/35 hover:bg-terracota hover:text-white hover:border-transparent px-8 py-4 rounded-full transition-[transform,background-color,box-shadow,color,border-color] duration-500 ease-out hover:-translate-y-0.5 font-lato tracking-widest text-sm uppercase shadow-[0_10px_28px_rgba(24,14,8,0.25)] hover:shadow-xl cursor-pointer"
                   onClick={() => {
                     window.open(
                       heroCtaLink,
@@ -150,11 +169,16 @@ export default function Home() {
                     );
                   }}
                 >
-                  {heroCtaText}
+                  <span>{heroCtaText}</span>
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform duration-500 ease-out group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
                 </button>
               </motion.div>
             </motion.div>
-
 
             <motion.div
               className="flex-1 relative w-full flex justify-center lg:justify-end mt-8 md:mt-12 lg:mt-0"
@@ -195,7 +219,6 @@ export default function Home() {
             </motion.div>
           </div>
         </div>
-
         {/* Texture Divider */}
         <div className="w-full h-24 md:h-40 relative z-20">
           <img
@@ -206,38 +229,49 @@ export default function Home() {
         </div>
 
         {/* Mission Section */}
-        <div className="py-20 md:py-32 px-4 relative z-10">
+        <div ref={missionRef} className="py-24 md:py-36 px-4 relative z-10">
           <div className="container-custom max-w-6xl mx-auto">
             <div className="flex flex-col sm:flex-row items-center gap-0 max-w-5xl mx-auto relative px-4 md:px-0">
               <motion.div
-                className="relative order-2 sm:order-1 w-[85%] sm:w-[45%] md:w-5/12 flex justify-center sm:justify-end z-10 -mt-3 sm:mt-0"
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.8 }}
+                style={{ y: portraitY }}
+                className="relative order-2 sm:order-1 w-[85%] sm:w-[45%] md:w-5/12 flex justify-center sm:justify-end z-10 -mt-3 sm:mt-0 will-change-transform"
               >
-                <div className="relative w-[85%] aspect-[4/5] sm:aspect-[3/4] opacity-100">
-                  <img
-                    src={missionImageUrl}
-                    alt={missionHeading}
-                    className="w-full h-full object-cover shadow-2xl rounded-sm"
+                <motion.div
+                  className="group relative w-[85%] aspect-[4/5] sm:aspect-[3/4]"
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={EDITORIAL_VIEWPORT}
+                  transition={{ duration: 0.85, ease: EDITORIAL_EASE }}
+                >
+                  <div className="w-full h-full overflow-hidden rounded-sm shadow-[0_12px_40px_rgba(35,20,12,0.14)]">
+                    <img
+                      src={missionImageUrl}
+                      alt={missionHeading}
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                    />
+                  </div>
+                  {/* Decorative background block shifted slightly left and down with spring counter-parallax */}
+                  <motion.div
+                    style={{ y: accentBlockY }}
+                    className="absolute -bottom-4 -left-4 md:-bottom-6 md:-left-8 w-3/4 h-3/4 bg-terracota/25 -z-10 rounded-sm will-change-transform"
                   />
-                  {/* Decorative background block shifted slightly left and down */}
-                  <div className="absolute -bottom-4 -left-4 md:-bottom-6 md:-left-8 w-3/4 h-3/4 bg-terracota/20 -z-10 rounded-sm blur-sm"></div>
-                </div>
+                </motion.div>
               </motion.div>
 
               <motion.div
-                className="order-1 sm:order-2 w-full sm:w-[65%] md:w-8/12 bg-dune/90 md:bg-dune/80 backdrop-blur-md p-8 sm:p-6 md:p-12 lg:p-16 rounded-2xl md:rounded-3xl border border-white/10 shadow-2xl z-20 sm:-ml-12 md:-ml-16"
+                className="order-1 sm:order-2 w-full sm:w-[65%] md:w-8/12 bg-dune/95 p-8 sm:p-6 md:p-12 lg:p-16 rounded-2xl md:rounded-3xl border border-white/15 shadow-[0_12px_40px_rgba(35,20,12,0.12)] z-20 sm:-ml-12 md:-ml-16"
                 initial={{ opacity: 0, x: 20 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.8 }}
+                viewport={EDITORIAL_VIEWPORT}
+                transition={{ duration: 0.85, ease: EDITORIAL_EASE }}
               >
                 <div className="space-y-4 md:space-y-6 lg:space-y-8">
-                  <h2 className="font-playfair text-3xl sm:text-3xl md:text-5xl lg:text-6xl text-gold font-normal capitalize drop-shadow-sm leading-none">
+                  <HeadingReveal
+                    as="h2"
+                    className="font-playfair text-3xl sm:text-3xl md:text-5xl lg:text-6xl text-gold font-normal capitalize drop-shadow-sm leading-none"
+                  >
                     {missionHeading}
-                  </h2>
+                  </HeadingReveal>
 
                   {/* Clean standard text block, rescaled to normal mobile sizes */}
                   <div className="space-y-4 md:space-y-6 font-lato text-cloth text-sm md:text-lg leading-relaxed md:leading-relaxed font-light drop-shadow-md">
@@ -265,16 +299,18 @@ export default function Home() {
 
                   <button
                     onClick={() => navigate('/about')}
-                    className="bg-cloth text-dune hover:bg-white hover:text-black px-8 py-3 rounded-sm transition-all duration-300 font-lato tracking-widest text-xs uppercase mt-6"
+                    className="group inline-flex items-center gap-2.5 bg-cloth text-dune hover:bg-white hover:text-black px-9 py-3.5 rounded-full transition-[transform,background-color,color] duration-500 ease-out font-lato tracking-widest text-xs uppercase mt-6 shadow-[0_6px_20px_rgba(35,20,12,0.08)]"
                   >
-                    {missionCtaText}
+                    <span>{missionCtaText}</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-500 ease-out group-hover:translate-x-1" />
                   </button>
                 </div>
               </motion.div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-12 mt-16 md:mt-24 border-t border-border/60 pt-12 md:pt-16">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mt-20 md:mt-28 border-t border-border/40 pt-14 md:pt-20">
               <FeatureCard
+                index={0}
                 icon={
                   <Moon
                     className="h-8 w-8 md:h-10 md:w-10 text-dune"
@@ -286,6 +322,7 @@ export default function Home() {
               />
 
               <FeatureCard
+                index={1}
                 icon={
                   <Heart
                     className="h-8 w-8 md:h-10 md:w-10 text-dune"
@@ -297,6 +334,7 @@ export default function Home() {
               />
 
               <FeatureCard
+                index={2}
                 icon={
                   <Star
                     className="h-8 w-8 md:h-10 md:w-10 text-oliva"
@@ -335,13 +373,34 @@ export default function Home() {
           aria-label="Explore your path"
           className="pt-4 pb-20 md:pt-8 md:pb-32 px-4 relative z-10"
         >
+          {/* Lightweight GPU-composited radial glow orb behind Pathway */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden -z-10"
+          >
+            <motion.div
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[38rem] h-[26rem] rounded-full will-change-transform"
+              style={{
+                background:
+                  "radial-gradient(circle, hsl(var(--areia-rose) / 0.14) 0%, transparent 70%)",
+              }}
+              animate={{
+                x: [-16, 18, -16],
+                y: [-10, 14, -10],
+                scale: [1, 1.05, 1],
+                opacity: [0.8, 1, 0.8],
+              }}
+              transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+            />
+          </div>
+
           <div className="container-custom max-w-5xl mx-auto">
             <motion.div
               className="bg-espresso/30 backdrop-blur-md border border-cloth/20 rounded-2xl md:rounded-3xl p-6 sm:p-8 md:p-12 shadow-2xl"
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
+              viewport={EDITORIAL_VIEWPORT}
+              transition={{ duration: 0.9, ease: EDITORIAL_EASE }}
             >
               <p className="text-center font-lato text-cloth text-base sm:text-lg md:text-xl font-normal leading-relaxed max-w-3xl mx-auto">
                 Explore the wisdom of your inner world. Reconnect with your
@@ -367,15 +426,25 @@ export default function Home() {
       </div>
 
       {/* Testimonials Section */}
-      <div className="py-20 md:py-32 px-4 relative z-10 bg-dune/90 overflow-hidden">
+      <div className="py-24 md:py-36 px-4 relative z-10 bg-dune/90 overflow-hidden">
         <div className="container-custom max-w-6xl mx-auto">
           <div className="text-center mb-12 md:mb-16">
-            <h2 className="font-playfair text-4xl md:text-5xl lg:text-6xl text-gold font-normal capitalize mb-4">
+            <HeadingReveal
+              as="h2"
+              wrapperClassName="mb-4"
+              className="font-playfair text-4xl md:text-5xl lg:text-6xl text-gold font-normal capitalize"
+            >
               {testimonialsHeading}
-            </h2>
-            <p className="text-cloth/85 font-lato text-sm tracking-widest uppercase">
+            </HeadingReveal>
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={EDITORIAL_VIEWPORT}
+              transition={{ duration: 0.9, ease: EDITORIAL_EASE, delay: 0.12 }}
+              className="text-cloth/85 font-lato text-sm tracking-widest uppercase"
+            >
               {testimonialsSubheading}
-            </p>
+            </motion.p>
           </div>
 
           <TestimonialsCarousel testimonials={displayTestimonials} />
@@ -482,15 +551,15 @@ function PathwayCard({ item, index, onNavigate }: PathwayCardProps) {
         e.preventDefault()
         onNavigate(item.href)
       }}
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: index * 0.08 }}
-      className="group relative overflow-hidden rounded-2xl bg-nude px-6 py-5 md:py-6 flex flex-col items-center justify-center text-center shadow-md border border-white/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cloth cursor-pointer"
+      viewport={EDITORIAL_VIEWPORT}
+      transition={{ duration: 0.85, ease: EDITORIAL_EASE, delay: index * 0.1 }}
+      className="group relative overflow-hidden rounded-2xl bg-nude px-6 py-5 md:py-6 flex flex-col items-center justify-center text-center shadow-md border border-white/40 transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cloth cursor-pointer"
     >
       <span
         aria-hidden="true"
-        className={`absolute inset-0 transition-opacity duration-300 group-hover:opacity-90 ${item.customBgColor ? '' : item.tintClass
+        className={`absolute inset-0 transition-opacity duration-500 ease-out group-hover:opacity-90 ${item.customBgColor ? '' : item.tintClass
           }`}
         style={
           item.customBgColor ? { backgroundColor: item.customBgColor } : undefined
@@ -515,6 +584,10 @@ function PathwayCard({ item, index, onNavigate }: PathwayCardProps) {
         }
       >
         {item.subtitle}
+        <span
+          aria-hidden="true"
+          className="block h-[1px] w-full bg-current/40 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-out mt-0.5"
+        />
       </span>
     </motion.a>
   )
@@ -524,16 +597,17 @@ interface FeatureCardProps {
   icon: React.ReactNode;
   title: string;
   description: string;
+  index?: number;
 }
 
-function FeatureCard({ icon, title, description }: FeatureCardProps) {
+function FeatureCard({ icon, title, description, index = 0 }: FeatureCardProps) {
   return (
     <motion.div
-      className="bg-muted/40 backdrop-blur-sm rounded-2xl md:rounded-3xl border border-border/30 p-6 md:p-10 flex flex-col items-center text-center transform hover:-translate-y-2 hover:shadow-xl transition-all duration-500"
-      initial={{ opacity: 0, y: 30 }}
+      className="bg-muted/40 backdrop-blur-sm rounded-2xl md:rounded-3xl border border-border/30 p-6 md:p-10 flex flex-col items-center text-center hover:-translate-y-2 hover:shadow-xl transition-[transform,box-shadow] duration-500 ease-out"
+      initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7 }}
-      viewport={{ once: true }}
+      transition={{ duration: 0.9, ease: EDITORIAL_EASE, delay: index * 0.1 }}
+      viewport={EDITORIAL_VIEWPORT}
     >
       <div className="mb-4 md:mb-6 p-3 md:p-4 bg-background rounded-full">
         {icon}
@@ -558,16 +632,16 @@ function ServiceCard({ image, title, description }: ServiceCardProps) {
   return (
     <motion.div
       className="flex flex-col items-center text-center group"
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7 }}
-      viewport={{ once: true }}
+      transition={{ duration: 0.95, ease: EDITORIAL_EASE }}
+      viewport={EDITORIAL_VIEWPORT}
     >
-      <div className="w-[85%] md:w-full aspect-[3/4] mb-6 overflow-hidden rounded-t-full rounded-b-md shadow-lg border-2 border-transparent group-hover:border-clay/30 transition-all duration-500">
+      <div className="w-[85%] md:w-full aspect-[3/4] mb-6 overflow-hidden rounded-t-full rounded-b-md shadow-[0_12px_40px_rgba(35,20,12,0.12)] border-2 border-transparent group-hover:border-clay/30 transition-all duration-500 ease-out">
         <img
           src={image}
           alt={title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+          className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700 ease-out"
         />
       </div>
       <h3 className="font-playfair text-2xl mb-3 text-cloth capitalize">
@@ -576,7 +650,7 @@ function ServiceCard({ image, title, description }: ServiceCardProps) {
       <p className="text-cloth/90 font-lato font-light text-sm leading-relaxed mb-4 max-w-[250px]">
         {description}
       </p>
-      <button className="bg-clay text-background hover:bg-dune px-6 py-2 rounded-sm text-xs tracking-widest uppercase font-lato transition-colors">
+      <button className="bg-clay text-background hover:bg-dune px-8 py-3 rounded-full text-xs tracking-widest uppercase font-lato transition-all duration-500 ease-out">
         More
       </button>
     </motion.div>
@@ -695,9 +769,9 @@ function TestimonialsCarousel({
                     }`}
                 >
                   <div
-                    className={`h-full transition-[opacity,transform,filter] duration-500 ease-out ${isActive
-                      ? "opacity-100 scale-100 blur-0"
-                      : "opacity-55 scale-[0.93] blur-[0.4px] hover:opacity-75 hover:blur-0"
+                    className={`h-full transition-[opacity,transform] duration-500 ease-out ${isActive
+                      ? "opacity-100 scale-100"
+                      : "opacity-55 scale-[0.94] hover:opacity-80"
                       }`}
                   >
                     <TestimonialCard
@@ -722,7 +796,7 @@ function TestimonialsCarousel({
             onClick={() => api?.scrollPrev()}
             disabled={!canPrev}
             aria-label="Previous testimonial"
-            className="h-10 w-10 rounded-full flex items-center justify-center bg-cloth/15 text-cloth border border-cloth/25 backdrop-blur-sm transition-all duration-300 hover:bg-cloth hover:text-espresso disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cloth"
+            className="h-10 w-10 rounded-full flex items-center justify-center bg-cloth/20 text-cloth border border-cloth/25 transition-colors duration-300 hover:bg-cloth hover:text-espresso disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cloth"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
@@ -742,7 +816,7 @@ function TestimonialsCarousel({
                   aria-selected={active}
                   aria-label={`Go to testimonial ${idx + 1}`}
                   onClick={() => scrollToOriginalIndex(idx)}
-                  className={`h-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cloth ${active
+                  className={`h-2 rounded-full transition-[width,background-color] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cloth ${active
                     ? "w-7 bg-cloth"
                     : "w-2 bg-cloth/35 hover:bg-cloth/65"
                     }`}
@@ -756,7 +830,7 @@ function TestimonialsCarousel({
             onClick={() => api?.scrollNext()}
             disabled={!canNext}
             aria-label="Next testimonial"
-            className="h-10 w-10 rounded-full flex items-center justify-center bg-cloth/15 text-cloth border border-cloth/25 backdrop-blur-sm transition-all duration-300 hover:bg-cloth hover:text-espresso disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cloth"
+            className="h-10 w-10 rounded-full flex items-center justify-center bg-cloth/20 text-cloth border border-cloth/25 transition-colors duration-300 hover:bg-cloth hover:text-espresso disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cloth"
           >
             <ArrowRight className="h-4 w-4" />
           </button>
@@ -785,9 +859,9 @@ function TestimonialCard({
 
   return (
     <div
-      className={`h-full backdrop-blur-md p-8 md:p-12 rounded-3xl md:rounded-[2.5rem] border relative flex flex-col justify-between transition-colors duration-500 ${isActive
-        ? "bg-card/90 shadow-xl border-white/55"
-        : "bg-card/70 shadow-none border-white/20"
+      className={`h-full p-8 md:p-12 rounded-3xl md:rounded-[2.5rem] border relative flex flex-col justify-between transition-[opacity,background-color,border-color] duration-500 ease-out ${isActive
+        ? "bg-card/95 shadow-[0_8px_28px_rgba(60,42,30,0.07)] border-white/25"
+        : "bg-card/75 shadow-none border-white/15"
         }`}
     >
       <div className="absolute top-4 left-4 md:top-8 md:left-8 text-gold/20 text-4xl md:text-6xl font-prata tracking-widest uppercase font-light leading-none pointer-events-none">

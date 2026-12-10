@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
-import { fadeIn } from "@/lib/animations";
-import { Instagram, Facebook, Mail } from "lucide-react";
+import { HeadingReveal } from "@/components/EditorialReveal";
+import { EDITORIAL_EASE } from "@/lib/animations";
+import { Instagram, Facebook } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -60,28 +61,28 @@ export default function Contact() {
   };
 
   return (
-    <div className="pt-24 pb-16">
+    <div className="pt-28 pb-24 md:pt-36 md:pb-32">
       <div className="container-custom max-w-4xl">
-        <motion.h1
-          className="font-playfair tracking-widest uppercase font-light text-4xl md:text-5xl text-center mb-16 text-foreground"
-          initial="hidden"
-          animate="visible"
-          variants={fadeIn}
+        <HeadingReveal
+          as="h1"
+          animateOnMount
+          wrapperClassName="mb-16 md:mb-20 text-center"
+          className="font-playfair tracking-widest uppercase font-light text-4xl md:text-5xl text-foreground"
         >
           Contact
-        </motion.h1>
+        </HeadingReveal>
 
         <div className="flex flex-col md:flex-row gap-12">
           <div className="md:w-1/2">
             <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.95, ease: EDITORIAL_EASE }}
             >
               <h2 className="font-playfair tracking-widest uppercase font-light text-2xl mb-6 text-copper">
                 Get in Touch
               </h2>
-              <p className="text-gray-700 mb-8">
+              <p className="text-gray-700 mb-8 leading-relaxed">
                 Have questions about our offerings or want to learn more about
                 how we can support your wellness journey? Fill out the form or
                 reach out directly through our social channels.
@@ -106,7 +107,7 @@ export default function Contact() {
               </div>
 
               {/* Celestial elements */}
-              <div className="mt-12 p-8 bg-white rounded-lg shadow-md">
+              <div className="mt-12 p-8 bg-white/90 rounded-2xl border border-border/20 shadow-[0_8px_28px_rgba(60,42,30,0.07)]">
                 <h3 className="font-playfair tracking-widest uppercase font-light text-xl mb-4 text-foreground">
                   Lunar Office Hours
                 </h3>
@@ -132,11 +133,11 @@ export default function Contact() {
 
           <div className="md:w-1/2">
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.95, ease: EDITORIAL_EASE, delay: 0.12 }}
             >
-              <div className="bg-white p-8 rounded-xl shadow-md">
+              <div className="bg-white/90 p-8 rounded-2xl border border-border/20 shadow-[0_8px_28px_rgba(60,42,30,0.07)]">
                 <h3 className="font-playfair tracking-widest uppercase font-light text-xl mb-6 text-foreground">
                   Contact Us
                 </h3>

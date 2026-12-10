@@ -1,5 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { fadeIn } from "@/lib/animations";
+import { ArrowRight } from "lucide-react";
+import { HeadingReveal } from "@/components/EditorialReveal";
+import { EDITORIAL_EASE, EDITORIAL_VIEWPORT } from "@/lib/animations";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Product } from "@/types";
@@ -90,16 +92,16 @@ export default function Shop() {
   ].filter((product) => !productsToHide.includes(product.id)); // Filter hardcoded products
 
   return (
-    <div className="pt-24 pb-16 bg-neutral bg-opacity-20">
+    <div className="pt-28 pb-24 md:pt-36 md:pb-32 bg-neutral bg-opacity-20">
       <div className="container-custom max-w-5xl">
-        <motion.h1
-          className="font-playfair tracking-widest uppercase font-light text-4xl md:text-5xl text-center mb-16 text-foreground"
-          initial="hidden"
-          animate="visible"
-          variants={fadeIn}
+        <HeadingReveal
+          as="h1"
+          animateOnMount
+          wrapperClassName="mb-16 md:mb-20 text-center"
+          className="font-playfair tracking-widest uppercase font-light text-4xl md:text-5xl text-foreground"
         >
           Shop
-        </motion.h1>
+        </HeadingReveal>
 
         {isLoading ? (
           <div className="text-center py-8">
@@ -178,28 +180,24 @@ function ProductCard({
   product,
   onBuyClick,
 }: ProductCardProps) {
-  const [isHovered, setIsHovered] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
     <>
       <motion.div
-        className="bg-white rounded-xl shadow-md overflow-hidden transform transition duration-300 flex flex-col"
-        style={{
-          transform: isHovered ? "scale(1.03)" : "scale(1)",
-        }}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        initial={{ opacity: 0, y: 20 }}
+        className="group bg-white/95 rounded-2xl border border-border/20 shadow-[0_8px_28px_rgba(60,42,30,0.07)] overflow-hidden transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(60,42,30,0.12)] flex flex-col"
+        initial={{ opacity: 0, y: 14 }}
         whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        viewport={{ once: true }}
+        transition={{ duration: 0.95, ease: EDITORIAL_EASE }}
+        viewport={EDITORIAL_VIEWPORT}
       >
-        <img
-          src={product.imageUrl}
-          alt={product.name}
-          className="w-full h-64 object-cover"
-        />
+        <div className="overflow-hidden">
+          <img
+            src={product.imageUrl}
+            alt={product.name}
+            className="w-full h-64 object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+          />
+        </div>
 
         <div className="p-6 flex flex-col flex-grow">
           <div className="flex justify-between items-start mb-4">
@@ -252,15 +250,20 @@ function ProductCard({
           <div className="flex justify-between items-center mt-auto">
             <button
               onClick={() => setIsModalOpen(true)}
-              className="text-foreground underline bg-transparent border-none cursor-pointer p-0"
+              className="group/link relative inline-block text-foreground bg-transparent border-none cursor-pointer p-0 pb-0.5 font-lato text-sm tracking-wide"
             >
-              View Details
+              <span>View Details</span>
+              <span
+                aria-hidden="true"
+                className="block h-[1px] w-full bg-foreground origin-left scale-x-0 group-hover/link:scale-x-100 transition-transform duration-500 ease-out"
+              />
             </button>
             <button
-              className="bg-verde hover:bg-opacity-90 text-white px-6 py-3 rounded-lg transition duration-300"
+              className="group/btn inline-flex items-center gap-2 bg-verde hover:bg-opacity-90 text-white px-7 py-3 rounded-full transition-all duration-500 ease-out font-lato text-xs uppercase tracking-widest"
               onClick={onBuyClick}
             >
-              Buy Now
+              <span>Buy Now</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-500 ease-out group-hover/btn:translate-x-1" />
             </button>
           </div>
         </div>

@@ -81,7 +81,7 @@ export default function NewsletterForm() {
         </div>
         <button
           type="submit"
-          className="bg-gold text-clay px-6 py-3 rounded-lg hover:bg-opacity-90 transition duration-300 whitespace-nowrap"
+          className="bg-gold text-clay px-7 py-3 rounded-full hover:bg-opacity-90 transition-all duration-500 ease-out whitespace-nowrap font-lato tracking-wider text-sm"
           disabled={isSubmitting}
         >
           {isSubmitting ? "Subscribing..." : "Subscribe"}
